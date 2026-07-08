@@ -213,6 +213,8 @@ https://github.com/google-gemini/gemini-cli
 
 Amazon Q Developer CLI (`q`) is a terminal-based agent without a first-class loop scheduler. Map the same primitives from [Choosing a Tool](#choosing-a-tool) onto non-interactive `q chat` runs, project rules, custom agents, and external schedulers.
 
+> **Transition note:** AWS is renaming the Q Developer CLI to the [Kiro CLI](https://kiro.dev/docs/cli) (`kiro-cli`). The mappings below use classic `q` syntax, which applies to existing Q CLI installs; adjust the binary name if you are already on Kiro.
+
 | Primitive | Amazon Q mapping |
 |-----------|------------------|
 | Scheduling | Not first-class in Q yet — there is no built-in cron-style loop scheduler. Use cron, systemd timers, or GitHub Actions to invoke `q chat --no-interactive "<prompt>"` on a cadence. For event-driven work, Amazon Q Developer for GitHub reacts to issue/PR events. |

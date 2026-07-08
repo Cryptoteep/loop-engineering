@@ -208,3 +208,32 @@ A Gemini CLI daily triage loop:
 ### Official Documentation
 
 https://github.com/google-gemini/gemini-cli
+
+## Appendix: Amazon Q Developer CLI
+
+Amazon Q Developer CLI (`q`) is a terminal-based agent without a first-class loop scheduler. Map the same primitives from [Choosing a Tool](#choosing-a-tool) onto non-interactive `q chat` runs, project rules, custom agents, and external schedulers.
+
+| Primitive | Amazon Q mapping |
+|-----------|------------------|
+| Scheduling | Not first-class in Q yet — there is no built-in cron-style loop scheduler. Use cron, systemd timers, or GitHub Actions to invoke `q chat --no-interactive "<prompt>"` on a cadence. For event-driven work, Amazon Q Developer for GitHub reacts to issue/PR events. |
+| Rules / context files | Project rules live in `.amazonq/rules/*.md` and load automatically into every session. Manage ad-hoc context with `/context add`; keep always-on repo conventions in the rules directory so scheduled runs start with the same instructions. |
+| State | Keep `STATE.md` at the repo root and make every loop prompt read and update the same file. `q chat --resume` restores the previous conversation in a directory, but committed markdown state is the portable memory spine across runs, machines, and schedulers. |
+| Maker/checker split | Define custom agents as JSON under `.amazonq/cli-agents/` with different tool permissions: an implementer allowed `fs_write` / `execute_bash`, and a checker restricted to read-only tools that reviews `git diff` against `STATE.md` and the acceptance criteria. Invoke with `q chat --agent implementer` / `q chat --agent checker`. |
+| Worktrees | Not first-class in Q yet — create `git worktree` checkouts manually and start each `q chat` from its own worktree directory so parallel runs cannot collide. |
+| Connectors | MCP servers configured in `.amazonq/mcp.json` (workspace) or `~/.aws/amazonq/mcp.json` (global). Keep credentials out of prompts and state files. |
+
+Honest gaps: no native scheduler, no run-until-done goal primitive, and no automatic worktree isolation. Cover them with an external scheduler, an explicit stop condition in the prompt, and manual `git worktree` respectively.
+
+### Week-one Daily Triage prompt (report-only)
+
+```bash
+q chat --no-interactive --trust-tools=fs_read,fs_write "Run loop-triage for this repository.
+
+Read the project rules in .amazonq/rules/ and STATE.md first.
+Update STATE.md with High Priority and Watch List only.
+Do not edit source code in week one."
+```
+
+### Official Documentation
+
+https://docs.aws.amazon.com/amazonq/latest/qdeveloper-ug/command-line.html
